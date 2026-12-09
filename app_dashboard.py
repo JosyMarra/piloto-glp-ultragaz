@@ -69,7 +69,7 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# 3. Carregamento dos Dados da Planilha Excel
+# 3. Carregamento dos Dados da Planilha Excel com Normalização Segura de Colunas
 @st.cache_data
 def carregar_dados():
     arquivo = "Base_Dados_Simulacao_Piloto_GLP_Aracatuba.xlsx"
@@ -77,6 +77,25 @@ def carregar_dados():
     df_clientes = pd.read_excel(arquivo, sheet_name="3_Dim_Clientes_Corredores")
     df_frota = pd.read_excel(arquivo, sheet_name="4_Dim_Frota_Base")
     df_crm = pd.read_excel(arquivo, sheet_name="5_Log_Ocorrencias_Farmer")
+
+    # Garante compatibilidade independente de pequenas variações nos nomes das colunas
+    df_pedidos.columns = [str(c).strip() for c in df_pedidos.columns]
+    mapa_colunas = {}
+    for c in df_pedidos.columns:
+        cl = c.lower()
+        if "km_base" in cl or "km_atual" in cl or "km_antes" in cl:
+            mapa_colunas[c] = "Km_Base_Atual"
+        elif "km_otim" in cl or "km_depois" in cl or "km_piloto" in cl:
+            mapa_colunas[c] = "Km_Otimizado"
+        elif "espera_antes" in cl:
+            mapa_colunas[c] = "Espera_Antes_min"
+        elif "espera_depois" in cl:
+            mapa_colunas[c] = "Espera_Depois_min"
+        elif "econom" in cl and "brl" in cl:
+            mapa_colunas[c] = "Economia_BRL"
+    if mapa_colunas:
+        df_pedidos = df_pedidos.rename(columns=mapa_colunas)
+
     return df_pedidos, df_clientes, df_frota, df_crm
 
 try:
