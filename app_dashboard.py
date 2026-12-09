@@ -255,3 +255,4 @@ with aba3:
 
     st.subheader("Base Detalhada de Entregas Filtradas")
     st.dataframe(df_filtrado, use_container_width=True, hide_index=True)
+
